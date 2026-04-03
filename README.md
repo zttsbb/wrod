@@ -18,7 +18,24 @@
 
 ## 🚀 快速开始
 
-### 命令行模式
+### 🖥️ 图形界面（推荐新手）
+
+**Windows 用户**：
+1. 双击 `启动 wrod 图形界面.bat`
+2. 选择 Word 文档
+3. 点击"开始排版"
+
+**macOS/Linux 用户**：
+```bash
+chmod +x start_gui.sh
+./start_gui.sh
+```
+
+> 💡 提示：首次启动会自动安装依赖，等待即可
+
+---
+
+### 💻 命令行模式（批量处理）
 
 ```bash
 # 安装依赖
@@ -27,23 +44,11 @@ pip install -r requirements.txt
 # 排版本科论文
 python main.py --template undergraduate input.docx
 
-# 排版硕士论文
-python main.py --template master input.docx
+# 排版硕士论文 + 导出 PDF
+python main.py --template master input.docx --export-pdf
 
-# 排版期刊论文
-python main.py --template journal input.docx
-
-# 导出 PDF/A
-python main.py --export-pdf input.docx
-```
-
-### 图形界面模式
-
-```bash
-# Windows/macOS: Tkinter 通常已预装
-# Linux: sudo apt install python3-tk
-
-python gui.py
+# 批量处理
+for file in *.docx; do python main.py --template undergraduate "$file"; done
 ```
 
 ## 📁 项目结构
