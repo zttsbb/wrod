@@ -78,6 +78,11 @@ def format_document(input_path: str, output_path: str, paper_type: str, export_p
     console.print("[dim]正在清除手动格式...[/dim]")
     formatter.clear_manual_formatting()
     
+    # 自动检测并格式化标题（用于目录生成）
+    console.print("[dim]正在检测并格式化标题...[/dim]")
+    heading_count = formatter.detect_and_format_headings()
+    console.print(f"[dim]✓ 格式化 {heading_count} 个标题[/dim]")
+    
     # 分析结构
     console.print("[dim]正在分析文档结构...[/dim]")
     structure = formatter.get_structure()

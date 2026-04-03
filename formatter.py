@@ -155,15 +155,68 @@ class WordFormatter:
         p_keywords = self.doc.add_paragraph(keywords_str)
         self.set_paragraph_style(p_keywords, "abstract_body")
         
-    def format_toc(self):
-        """生成目录（需要 Word 内置功能配合）"""
-        # 添加目录标题
-        p_title = self.doc.add_paragraph("目录")
+    def format_toc(self, insert_after_paragraph=None):
+        """
+        生成目录
+        
+        Args:
+            insert_after_paragraph: 在哪个段落后插入（用于定位目录位置）
+        """
+        # 如果指定了位置，在之后插入
+        if insert_after_paragraph:
+            # 找到该段落并在此后插入
+            found = False
+            for para in self.doc.paragraphs:
+                if para == insert_after_paragraph:
+                    found = True
+                    break
+            if not found:
+                # 没找到就添加到文档末尾
+                p_title = self.doc.add_paragraph("目录")
+        else:
+            p_title = self.doc.add_paragraph("目录")
+        
         self.set_paragraph_style(p_title, "toc_title")
         
-        # 目录内容需要通过 Word 的域代码生成
-        # 这里添加占位，实际生成需要操作 XML
-        self._insert_toc_field()
+        # 插入目录域代码
+        self._insert_toc_field(p_title)
+        
+        return p_title
+    
+    def _insert_toc_field(self, title_paragraph):
+        """
+        在目录标题后插入目录域代码
+        
+        目录会在 Word 中自动更新时生成
+        """
+        from docx.oxml.ns import qn
+        from docx.oxml import OxmlElement
+        
+        # 添加一个新段落用于放置目录域
+        toc_paragraph = self.doc.add_paragraph()
+        
+        # 创建目录域代码
+        # TOC \o "1-3" : 提取 1-3 级标题
+        # \h : 超链接
+        # \z : 隐藏页码
+        # \u : 使用应用样式
+        fldChar_begin = OxmlElement('w:fldChar')
+        fldChar_begin.set(qn('w:fldCharType'), 'begin')
+        
+        instrText = OxmlElement('w:instrText')
+        instrText.text = ' TOC \\o "1-3" \\h \\z \\u '
+        
+        fldChar_end = OxmlElement('w:fldChar')
+        fldChar_end.set(qn('w:fldCharType'), 'end')
+        
+        # 构建 XML
+        r = toc_paragraph.add_run()
+        r._element.append(fldChar_begin)
+        r._element.append(instrText)
+        r._element.append(fldChar_end)
+        
+        # 添加说明文字（在 Word 中右键更新域后会消失）
+        toc_paragraph.add_run("\n[右键此区域 → 更新域 → 更新整个目录]")
         
     def _insert_toc_field(self):
         """插入目录域代码"""
@@ -198,15 +251,44 @@ class WordFormatter:
             p = self.doc.add_paragraph(ref)
             self.set_paragraph_style(p, "reference_body")
             
-    def format_heading(self, text: str, level: int):
-        """格式化标题"""
-        p = self.doc.add_paragraph(text)
+    def format_heading(self, text: str, level: int, paragraph=None):
+        """
+        格式化标题
+        
+        Args:
+            text: 标题文本
+            level: 标题级别（1/2/3）
+            paragraph: 现有段落（如果为 None 则新建）
+        """
+        if paragraph is None:
+            p = self.doc.add_paragraph(text)
+        else:
+            p = paragraph
+            p.text = text
+        
+        # 应用 Word 内置标题样式（用于目录生成）
         if level == 1:
-            self.set_paragraph_style(p, "h1")
+            try:
+                p.style = self.doc.styles['Heading 1']
+            except KeyError:
+                # 如果没有内置样式，使用自定义样式
+                self.set_paragraph_style(p, "h1")
+                p.style = 'Heading 1'
         elif level == 2:
-            self.set_paragraph_style(p, "h2")
+            try:
+                p.style = self.doc.styles['Heading 2']
+            except KeyError:
+                self.set_paragraph_style(p, "h2")
+                p.style = 'Heading 2'
         elif level == 3:
-            self.set_paragraph_style(p, "h3")
+            try:
+                p.style = self.doc.styles['Heading 3']
+            except KeyError:
+                self.set_paragraph_style(p, "h3")
+                p.style = 'Heading 3'
+        
+        # 确保格式正确
+        self.set_paragraph_style(p, f"h{level}")
         return p
         
     def format_body_paragraph(self, text: str):
@@ -214,6 +296,43 @@ class WordFormatter:
         p = self.doc.add_paragraph(text)
         self.set_paragraph_style(p, "body")
         return p
+        
+    def detect_and_format_headings(self):
+        """
+        自动检测文档中的标题并应用样式
+        这样 Word 才能自动生成目录
+        """
+        heading_patterns = [
+            # 一级标题：第 X 章、第 X 节
+            (r'^第 [一二三四五六七八九十百]+[章编]', 1),
+            # 一级标题：1. XXX（单独一行且后面没有小数点）
+            (r'^\d+\s+[^.．.]*$', 1),
+            # 二级标题：1.1、1.1.1、一、
+            (r'^[\d 一二三四五六七八九十]+[、.．．]\s*[^.．.]', 2),
+            # 三级标题：1.1.1、(1)
+            (r'^(\d+\.\d+\.\d+|\(\d+\))', 3),
+            # 特殊章节：摘要、Abstract、参考文献、致谢等
+            (r'^(摘要|ABSTRACT|Abstract|参考文献 | 致谢|Acknowledgements|附录|Appendix|目录|Contents)$', 1),
+        ]
+        
+        formatted_count = 0
+        
+        for para in self.doc.paragraphs:
+            text = para.text.strip()
+            if not text:
+                continue
+            
+            # 检查是否匹配标题模式
+            for pattern, level in heading_patterns:
+                if re.match(pattern, text):
+                    # 检查是否已经是标题样式
+                    style_name = str(para.style.name) if para.style else ""
+                    if not style_name.startswith('Heading'):
+                        self.format_heading(text, level, paragraph=para)
+                        formatted_count += 1
+                    break
+        
+        return formatted_count
         
     def clear_manual_formatting(self):
         """清除手动格式，应用标准样式"""
