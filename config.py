@@ -247,6 +247,7 @@ def get_template(paper_type: str) -> TemplateConfig:
     page = PageSetup()
     font = FontConfig()
     heading = HeadingConfig()
+    journal = None  # 默认无期刊配置
     
     # 根据论文类型调整
     if pt == PaperType.UNDERGRADUATE:
@@ -275,7 +276,6 @@ def get_template(paper_type: str) -> TemplateConfig:
     else:
         body = BodyTextConfig()
         abstract = AbstractConfig()
-        journal = None
     
     return TemplateConfig(
         paper_type=pt, page=page, font=font, body=body,
