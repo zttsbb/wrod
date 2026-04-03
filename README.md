@@ -18,6 +18,8 @@
 
 ## 🚀 快速开始
 
+### 命令行模式
+
 ```bash
 # 安装依赖
 pip install -r requirements.txt
@@ -35,22 +37,27 @@ python main.py --template journal input.docx
 python main.py --export-pdf input.docx
 ```
 
+### 图形界面模式
+
+```bash
+# Windows/macOS: Tkinter 通常已预装
+# Linux: sudo apt install python3-tk
+
+python gui.py
+```
+
 ## 📁 项目结构
 
 ```
 wrod/
-├── main.py              # 主程序入口
+├── main.py              # 主程序入口（命令行）
+├── gui.py               # 图形界面（Tkinter）
 ├── config.py            # 排版规则配置
 ├── formatter.py         # 核心排版逻辑
-├── styles.py            # 样式定义
-├── template.py          # 模板管理
-├── validator.py         # 结构校验
-├── repair.py            # 自动修复
 ├── references.py        # 参考文献处理 (GB/T 7714)
 ├── pdf_export.py        # PDF 导出
-├── cli.py               # 命令行接口
 ├── requirements.txt     # 依赖列表
-├── examples/            # 示例文档
+├── README.md            # 项目说明
 └── docs/
     ├── 使用手册.md
     └── 快速开始.md
