@@ -1,0 +1,22 @@
+# 核心依赖
+python-docx>=1.1.0        # Word 文档处理
+reportlab>=4.0.0          # PDF 生成
+Pillow>=10.0.0            # 图片处理
+
+# PDF/A 支持
+pikepdf>=8.0.0            # PDF 处理与验证
+fonttools>=4.40.0         # 字体嵌入
+
+# 命令行与配置
+click>=8.1.0              # CLI 框架
+pyyaml>=6.0               # 配置文件解析
+rich>=13.0.0              # 美化终端输出
+
+# 参考文献处理
+bibtexparser>=1.4.0       # BibTeX 解析
+citeproc-py>=0.7.0        # CSL 引用处理
+
+# 开发工具
+pytest>=7.0.0             # 测试框架
+black>=23.0.0             # 代码格式化
+flake8>=6.0.0             # 代码检查

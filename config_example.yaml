@@ -1,0 +1,63 @@
+# wrod 自定义配置文件
+# 复制此文件为 config.yaml 并修改参数
+
+# 论文类型
+paper_type: undergraduate  # undergraduate | master | journal
+
+# 页面设置
+page:
+  paper_width: 21.0      # A4 宽度 (cm)
+  paper_height: 29.7     # A4 高度 (cm)
+  margin_top: 2.5
+  margin_bottom: 2.5
+  margin_left: 3.0       # 装订线侧
+  margin_right: 2.5
+  header_distance: 2.0
+  footer_distance: 1.75
+
+# 字体设置
+fonts:
+  title_cn: 黑体
+  body_cn: 宋体
+  latin: Times New Roman
+
+# 正文设置
+body:
+  font_size: 12.0        # 小四 (pt)
+  line_spacing: 22.0     # 本科 22pt, 硕士 24pt
+  first_line_indent: 2   # 首行缩进 (字符)
+
+# 标题设置
+headings:
+  h1:
+    size: 16.0           # 三号
+    font: 黑体
+    align: center
+  h2:
+    size: 15.0           # 小三
+    font: 黑体
+    align: left
+  h3:
+    size: 14.0           # 四号
+    font: 黑体
+    align: left
+
+# 摘要设置
+abstract:
+  word_count_min: 300
+  word_count_max: 500
+  keywords_min: 3
+  keywords_max: 5
+
+# 参考文献设置
+references:
+  min_count: 30          # 硕士要求
+  foreign_ratio_min: 0.3 # 外文占比≥30%
+  style: gb7714-2025
+
+# 期刊特殊设置（仅 journal 类型）
+journal:
+  columns: 1             # 1=单栏，2=双栏
+  title_size: 18.0       # 小二
+  abstract_min: 200
+  abstract_max: 300
